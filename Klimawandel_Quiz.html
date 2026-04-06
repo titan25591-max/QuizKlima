@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klimawandel: Komplexe Systemzusammenhänge</title>
+    <!-- Tailwind CSS für modernes, responsives Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Ein paar sanfte Übergänge für ein besseres Nutzererlebnis */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option-btn {
+            transition: all 0.2s;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
+
+    <div id="quiz-container" class="bg-white rounded-2xl shadow-xl w-full max-w-3xl overflow-hidden fade-in relative">
+        <!-- Header / Progress -->
+        <div class="bg-emerald-600 text-white p-6">
+            <h1 class="text-2xl font-bold mb-2">Klimawandel: Systemzusammenhänge</h1>
+            <div id="progress-container" class="flex items-center justify-between text-sm font-medium">
+                <span id="question-counter">Frage 1 von 10</span>
+                <span id="score-display">Punkte: 0</span>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full bg-emerald-800 rounded-full h-2 mt-3">
+                <div id="progress-bar" class="bg-emerald-300 h-2 rounded-full" style="width: 10%;"></div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="p-6 md:p-8">
+            
+            <!-- Result Screen (Hidden by default) -->
+            <div id="result-screen" class="hidden text-center py-8">
+                <h2 class="text-3xl font-bold mb-4 text-emerald-700">Quiz beendet!</h2>
+                <p class="text-xl mb-6">Dein Ergebnis: <span id="final-score" class="font-bold"></span></p>
+                <p id="result-message" class="mb-8 text-slate-600"></p>
+                <button onclick="restartQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition duration-300">
+                    Quiz neu starten
+                </button>
+            </div>
+
+            <!-- Question Screen -->
+            <div id="question-screen">
+                <!-- Question -->
+                <h2 id="question-text" class="text-xl md:text-2xl font-semibold mb-6 text-slate-800 leading-snug">
+                    <!-- Frage wird per JS eingefügt -->
+                </h2>
+
+                <!-- Hint Button & Text -->
+                <div class="mb-6">
+                    <button id="hint-btn" onclick="toggleHint()" class="text-sm text-emerald-600 hover:text-emerald-800 font-medium flex items-center gap-1 focus:outline-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                        </svg>
+                        Tipp anzeigen
+                    </button>
+                    <div id="hint-text" class="hidden mt-2 p-3 bg-blue-50 text-blue-800 text-sm rounded-lg border border-blue-100">
+                        <!-- Tipp wird per JS eingefügt -->
+                    </div>
+                </div>
+
+                <!-- Options -->
+                <div id="options-container" class="space-y-3 mb-6">
+                    <!-- Optionen werden per JS eingefügt -->
+                </div>
+
+                <!-- Explanation (Hidden by default) -->
+                <div id="explanation-container" class="hidden mt-6 p-4 rounded-lg border">
+                    <h3 id="explanation-title" class="font-bold mb-2 flex items-center gap-2">
+                        <!-- Richtig / Falsch Titel -->
+                    </h3>
+                    <p id="explanation-text" class="text-slate-700 text-sm md:text-base leading-relaxed">
+                        <!-- Rationale wird per JS eingefügt -->
+                    </p>
+                </div>
+
+                <!-- Next Button -->
+                <div class="mt-8 text-right">
+                    <button id="next-btn" onclick="nextQuestion()" class="hidden bg-slate-800 hover:bg-slate-900 text-white font-semibold py-2 px-6 rounded-lg shadow transition duration-300">
+                        Nächste Frage &rarr;
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-8 text-slate-500 text-sm text-center">
+        Ein interaktives Lernmodul zu den Systemzusammenhängen des Klimawandels.
+    </div>
+
+    <script>
+        // --- QUIZ DATEN ---
+        const quizData = [
+            {
+                question: "Was versteht man unter der sogenannten 'Albedo-Rückkopplung' im Kontext der Arktis?",
+                hint: "Überlege, wie sich die Farbe der Erdoberfläche (hell vs. dunkel) auf die Aufnahme von Sonnenstrahlen auswirkt.",
+                options: [
+                    { text: "Dunkle Meeresflächen absorbieren mehr Sonnenenergie als helles Eis, was die Erwärmung weiter beschleunigt.", isCorrect: true, rationale: "Dies beschreibt den Teufelskreis, bei dem weniger Eis zu mehr Absorption und damit zu noch schnellerer Schmelze führt." },
+                    { text: "Das schmelzende Eis setzt Methan frei, welches die Albedo der Atmosphäre direkt verändert.", isCorrect: false, rationale: "Methan ist ein Treibhausgas, beeinflusst aber nicht direkt den Albedo-Effekt (Reflektivität) der Erdoberfläche." },
+                    { text: "Die hellen Eisflächen reflektieren mehr Wärme, wodurch die tieferen Wasserschichten paradoxerweise wärmer werden.", isCorrect: false, rationale: "Helle Flächen reflektieren Strahlung; dies führt zu einer Abkühlung, nicht zu einer Erwärmung der tieferen Schichten." },
+                    { text: "Durch die Erwärmung bilden sich mehr Wolken, die die Albedo erhöhen und das Eis vor dem Schmelzen schützen.", isCorrect: false, rationale: "Wolkenbildung ist ein komplexer Faktor, aber die Albedo-Rückkopplung bezieht sich spezifisch auf das Verhältnis von Eis zu Wasser/Boden." }
+                ]
+            },
+            {
+                question: "Welcher Mechanismus könnte dazu führen, dass der Golfstrom (AMOC) durch den Klimawandel schwächer wird?",
+                hint: "Stichwort: Thermohaline Zirkulation. Was passiert, wenn Salzwasser durch Schmelzwasser verdünnt wird?",
+                options: [
+                    { text: "Der Eintrag von großen Mengen Süßwasser durch die Gletscherschmelze in Grönland verringert die Dichte des Meerwassers.", isCorrect: true, rationale: "Weniger dichtes (salzarmes) Wasser sinkt nicht mehr so effektiv ab, was den Motor der thermohalinen Zirkulation bremst." },
+                    { text: "Die allgemeine Erwärmung der Luft bremst die Windströmungen, die den Golfstrom mechanisch antreiben.", isCorrect: false, rationale: "Winde spielen eine Rolle, aber die Hauptgefahr für den Golfstrom ist die Änderung der Salinität und Dichte im Nordatlantik." },
+                    { text: "Die Zunahme der Plastikverschmutzung in den Ozeanen erhöht die Viskosität des Wassers und verlangsamt die Strömung.", isCorrect: false, rationale: "Plastik ist ein Umweltproblem, hat aber keinen messbaren Einfluss auf die großflächige Ozeanzirkulation." },
+                    { text: "Unterseeische Vulkanausbrüche lenken die warme Strömung in tiefere Schichten des Ozeans um.", isCorrect: false, rationale: "Vulkanismus ist ein geologischer Prozess, der nicht direkt durch den aktuellen anthropogenen Klimawandel gesteuert wird." }
+                ]
+            },
+            {
+                question: "Was charakterisiert einen sogenannten 'Kipppunkt' (Tipping Point) im Klimasystem?",
+                hint: "Denke an ein Glas, das man langsam neigt, bis es plötzlich von selbst umfällt.",
+                options: [
+                    { text: "Ein Punkt, an dem eine kleine zusätzliche Änderung eine große, oft unumkehrbare Veränderung des Systemzustands auslöst.", isCorrect: true, rationale: "Kipppunkte markieren Schwellenwerte, nach deren Überschreiten sich das Klima in einen neuen stabilen, aber meist heißeren Zustand bewegt." },
+                    { text: "Der Moment, in dem die CO2-Konzentration den historischen Höchstwert der letzten 10 Millionen Jahre überschreitet.", isCorrect: false, rationale: "Dies ist ein Meilenstein in der Konzentration, definiert aber noch nicht das systemische Kippverhalten eines Subsystems." },
+                    { text: "Das Datum, an dem die Kosten für Klimaschäden das globale Bruttoinlandsprodukt übersteigen.", isCorrect: false, rationale: "Dies wäre ein ökonomischer Zusammenbruch, kein physikalischer Kipppunkt des Klimasystems." },
+                    { text: "Der Punkt, an dem die Anzahl der regenerativen Energiequellen die der fossilen Kraftwerke weltweit übersteigt.", isCorrect: false, rationale: "Dies beschreibt die Energiewende, nicht die physikalische Dynamik des Erdsystems." }
+                ]
+            },
+            {
+                question: "Warum gilt das Auftauen der Permafrostböden als 'schlafender Riese' des Klimawandels?",
+                hint: "Was passiert mit organischem Material (Pflanzenreste), das jahrtausendelang im Eis eingefroren war, wenn es warm wird?",
+                options: [
+                    { text: "In ihnen sind riesige Mengen Methan und CO2 gespeichert, die beim Auftauen durch Mikroorganismen freigesetzt werden.", isCorrect: true, rationale: "Die Freisetzung dieser Gase verstärkt den Treibhauseffekt massiv und entzieht sich der direkten menschlichen Kontrolle." },
+                    { text: "Das auftauende Eis verursacht so große Erdbewegungen, dass ganze Gebirgsketten instabil werden.", isCorrect: false, rationale: "Instabilität tritt zwar auf, aber die globale Gefahr liegt in der Freisetzung von Treibhausgasen." },
+                    { text: "In den Böden befinden sich antike Bakterien, die den Sauerstoffgehalt der Atmosphäre rapide senken könnten.", isCorrect: false, rationale: "Die Gefahr von Krankheitserregern besteht, aber ein Absinken des globalen Sauerstoffgehalts ist kein realistisches Klimaszenario." },
+                    { text: "Die dunkle Erde unter dem Eis verringert die Reflexion so stark, dass die Erdkruste lokal schmilzt.", isCorrect: false, rationale: "Die Albedo ändert sich, aber die Erdkruste schmilzt dadurch sicher nicht." }
+                ]
+            },
+            {
+                question: "Inwiefern beeinflusst der Klimawandel die atmosphärischen Rossby-Wellen (Jetstream) und was ist die Folge für Deutschland?",
+                hint: "Überlege, was passiert, wenn die 'Leitplanke' unserer Wettersysteme ins Schlingern gerät.",
+                options: [
+                    { text: "Die geringere Temperaturdifferenz zwischen Arktis und Äquator lässt den Jetstream 'mäandrieren', was zu langanhaltenden Wetterlagen führt.", isCorrect: true, rationale: "Stationäre Hoch- oder Tiefdruckgebiete verursachen dann entweder extreme Hitzeperioden oder langanhaltenden Starkregen." },
+                    { text: "Der Jetstream wird schneller und geradliniger, wodurch Stürme schneller über Deutschland hinwegziehen.", isCorrect: false, rationale: "Tatsächlich deutet vieles auf eine Verlangsamung und stärkere Wellenbildung hin, nicht auf eine Beschleunigung." },
+                    { text: "Die Rossby-Wellen verschieben sich dauerhaft auf die Südhalbkugel, wodurch Deutschland windstill wird.", isCorrect: false, rationale: "Die Wellen verschieben sich nicht auf die andere Hemisphäre, sondern verändern ihre Form und Dynamik." },
+                    { text: "Der Jetstream löst sich durch die Erwärmung der Stratosphäre vollständig auf.", isCorrect: false, rationale: "Der Jetstream basiert auf physikalischen Rotationskräften und Temperaturgradienten; er verändert sich, verschwindet aber nicht." }
+                ]
+            },
+            {
+                question: "Was beschreibt der Begriff 'Ozeanversauerung' und welche chemische Reaktion steckt dahinter?",
+                hint: "Was passiert chemisch, wenn man Kohlendioxid in eine Flüssigkeit (wie beim Sprudelwasser) leitet?",
+                options: [
+                    { text: "Ozeane nehmen CO2 auf, welches mit Wasser zu Kohlensäure reagiert und den pH-Wert senkt.", isCorrect: true, rationale: "Die Zunahme von H+-Ionen erschwert es kalkbildenden Organismen (Korallen, Muscheln), ihre Skelette aufzubauen." },
+                    { text: "Die Erwärmung des Wassers führt zur direkten Bildung von Schwefelsäure aus abgestorbenen Algen.", isCorrect: false, rationale: "Die Versauerung ist primär eine Folge der CO2-Aufnahme, nicht der Algenzersetzung zu Schwefelsäure." },
+                    { text: "Saures Regenwasser, das durch CO2 in der Luft entsteht, ist die alleinige Ursache für den sinkenden pH-Wert der Meere.", isCorrect: false, rationale: "Saurer Regen spielt eine Rolle, aber der Hauptprozess ist die direkte Gaslösung von CO2 an der Meeresoberfläche." },
+                    { text: "Durch den Sauerstoffmangel in warmem Wasser bilden sich vermehrt saure Oxide.", isCorrect: false, rationale: "Sauerstoffmangel führt zu Todeszonen, ist aber chemisch nicht die Ursache für die klassische Ozeanversauerung." }
+                ]
+            },
+            {
+                question: "Welches ökonomische Prinzip steckt hinter der Forderung nach einer CO2-Steuer?",
+                hint: "Wer bezahlt aktuell für die Schäden einer Flutkatastrophe und wer sollte laut Verursacherprinzip zahlen?",
+                options: [
+                    { text: "Die Internalisierung externer Effekte, damit die Verursacher für die Klimaschäden aufkommen.", isCorrect: true, rationale: "Durch den Preis werden Schäden, die bisher die Allgemeinheit trägt, in die Kostenkalkulation von Unternehmen und Haushalten einbezogen." },
+                    { text: "Die Maximierung der Staatsquote, um staatliche Klimaschutzprojekte exklusiv zu finanzieren.", isCorrect: false, rationale: "Dies mag ein Nebeneffekt sein, aber das ökonomische Kernprinzip ist die Lenkungswirkung durch Kostenwahrheit." },
+                    { text: "Die Subventionierung fossiler Brennstoffe durch Umverteilung der Steuereinnahmen.", isCorrect: false, rationale: "Eine CO2-Steuer bezweckt das Gegenteil: fossile Brennstoffe sollen teurer und damit unattraktiver werden." },
+                    { text: "Das Prinzip des Protektionismus, um heimische Industrien vor Importen zu schützen.", isCorrect: false, rationale: "Protektionismus ist ein handelsübergreifendes Konzept; die CO2-Steuer zielt primär auf Emissionen ab (auch wenn Grenzausgleiche existieren)." }
+                ]
+            },
+            {
+                question: "Wie wirkt sich die Erwärmung auf die vertikale Durchmischung der Ozeane aus (Stratifizierung)?",
+                hint: "Denke an einen See im Sommer: Wo ist das Wasser warm, wo ist es kalt und wie gut vermischt es sich?",
+                options: [
+                    { text: "Warmes Oberflächenwasser ist leichter und vermischt sich weniger mit nährstoffreichem Tiefenwasser.", isCorrect: true, rationale: "Diese Schichtung führt dazu, dass an der Oberfläche Nährstoffe fehlen (schlecht für Plankton) und in der Tiefe Sauerstoffmangel herrscht." },
+                    { text: "Durch die Wärme entsteht mehr Konvektion, was die Durchmischung massiv beschleunigt.", isCorrect: false, rationale: "Bei Flüssigkeiten führt die Erwärmung von oben (Sonne) eher zu einer stabileren Schichtung, nicht zu mehr Durchmischung." },
+                    { text: "Die Stratifizierung nimmt ab, da das schmelzende Meereis für zusätzliche mechanische Turbulenzen sorgt.", isCorrect: false, rationale: "Die Schichtung nimmt eher zu, da Süßwasser oben schwimmt und den Austausch behindert." },
+                    { text: "Es gibt keinen Zusammenhang zwischen Wassertemperatur und der vertikalen Schichtung.", isCorrect: false, rationale: "Temperatur und Salzgehalt sind die Hauptfaktoren für die Dichte und somit für die Schichtung des Ozeans." }
+                ]
+            },
+            {
+                question: "Was versteht man unter 'Klimagerechtigkeit' im globalen Kontext?",
+                hint: "Überlege, wer den Klimawandel verursacht hat und wer heute am stärksten unter Dürren oder Meeresspiegelanstieg leidet.",
+                options: [
+                    { text: "Die Forderung, dass Industrieländer die Hauptlast tragen, da sie historisch am meisten emittiert haben, während der globale Süden am meisten leidet.", isCorrect: true, rationale: "Es geht um die ungleiche Verteilung von Ursache und Wirkung zwischen wohlhabenden und ärmeren Nationen." },
+                    { text: "Die rechtliche Verpflichtung jedes Bürgers, exakt die gleiche Menge CO2 auszustoßen.", isCorrect: false, rationale: "Gerechtigkeit bezieht sich hier eher auf systemische Verantwortung und Kompensation als auf individuelle Quoten." },
+                    { text: "Dass alle Länder, unabhängig von ihrer Wirtschaftskraft, den gleichen Prozentsatz ihres BIP in Solarenergie investieren.", isCorrect: false, rationale: "Dies würde ärmere Länder überproportional belasten und widerspricht dem Prinzip der Gerechtigkeit." },
+                    { text: "Ein Gerichtshof, der Wetterereignisse bestraft, die gegen internationale Abkommen verstoßen.", isCorrect: false, rationale: "Wetterereignisse lassen sich nicht juristisch bestrafen; nur menschliches Handeln kann reguliert werden." }
+                ]
+            },
+            {
+                question: "Welche Rolle spielt die 'Stratosfärische Aerosol-Injektion' in der Debatte um Climate Engineering?",
+                hint: "Denke an einen künstlichen Vulkanausbruch, dessen Aschewolke die Sonne verdunkelt.",
+                options: [
+                    { text: "Das gezielte Einbringen von Partikeln, um Sonnenlicht zu reflektieren und die Erde künstlich zu kühlen.", isCorrect: true, rationale: "Dies ist eine hochumstrittene technologische Lösung, die zwar die Temperatur senken könnte, aber unvorhersehbare Nebenwirkungen auf den Wasserzyklus hat." },
+                    { text: "Eine Methode, um CO2 direkt aus den Schornsteinen von Fabriken in die Stratosphäre zu pumpen.", isCorrect: false, rationale: "Das Ziel ist die KIühlung durch Reflexion (Albedo-Management), nicht die Entsorgung von CO2 in großen Höhen." },
+                    { text: "Die Reinigung der Luft von Feinstaub, um die Wolkenbildung über den Wüsten zu verstärken.", isCorrect: false, rationale: "Die Injektion von Aerosolen würde den Partikelgehalt erhöhen, nicht senken." },
+                    { text: "Ein Verfahren zur Düngung der Ozeane mit Eisenpartikeln aus Flugzeugen.", isCorrect: false, rationale: "Eisendüngung findet im Ozean statt, nicht in der Stratosphäre (Teil der Atmosphäre)." }
+                ]
+            }
+        ];
+
+        // --- STATE VARIABLEN ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        // --- DOM ELEMENTE ---
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const hintText = document.getElementById('hint-text');
+        const nextBtn = document.getElementById('next-btn');
+        const explanationContainer = document.getElementById('explanation-container');
+        const explanationTitle = document.getElementById('explanation-title');
+        const explanationText = document.getElementById('explanation-text');
+        
+        const questionScreen = document.getElementById('question-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const finalScore = document.getElementById('final-score');
+        const resultMessage = document.getElementById('result-message');
+        
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('progress-bar');
+
+        // --- INITIALISIERUNG ---
+        function initQuiz() {
+            // Die gesamte Quiz-Reihenfolge mischen (optional)
+            shuffleArray(quizData); 
+            loadQuestion();
+        }
+
+        // --- FUNKTIONEN ---
+        function loadQuestion() {
+            answered = false;
+            const currentQ = quizData[currentQuestionIndex];
+            
+            // WICHTIG: Optionen für diese Frage zufällig mischen
+            shuffleArray(currentQ.options);
+            
+            // UI Reset
+            nextBtn.classList.add('hidden');
+            explanationContainer.classList.add('hidden');
+            hintText.classList.add('hidden');
+            
+            // Content füllen
+            questionText.innerText = currentQ.question;
+            hintText.innerText = currentQ.hint;
+            
+            // Progress Update
+            const total = quizData.length;
+            const currentNumber = currentQuestionIndex + 1;
+            questionCounter.innerText = `Frage ${currentNumber} von ${total}`;
+            scoreDisplay.innerText = `Punkte: ${score}`;
+            progressBar.style.width = `${(currentNumber / total) * 100}%`;
+
+            // Optionen rendern
+            optionsContainer.innerHTML = '';
+            currentQ.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-emerald-500 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-300 transition duration-200';
+                btn.innerHTML = `<span class="font-medium">${option.text}</span>`;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Animation trigger
+            questionScreen.classList.remove('fade-in');
+            void questionScreen.offsetWidth; // trigger reflow
+            questionScreen.classList.add('fade-in');
+        }
+
+        function selectOption(selectedIndex, buttonElement) {
+            if (answered) return; // Verhindere mehrfaches Klicken
+            answered = true;
+
+            const currentQ = quizData[currentQuestionIndex];
+            const isCorrect = currentQ.options[selectedIndex].isCorrect;
+
+            // Alle Buttons deaktivieren
+            const allButtons = optionsContainer.querySelectorAll('button');
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-emerald-500', 'hover:bg-emerald-50');
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+            });
+
+            // Geklickten Button stylen
+            buttonElement.classList.remove('opacity-50');
+            
+            if (isCorrect) {
+                score++;
+                scoreDisplay.innerText = `Punkte: ${score}`;
+                buttonElement.classList.add('border-emerald-500', 'bg-emerald-100', 'text-emerald-900');
+                
+                explanationTitle.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="text-emerald-800">Richtig!</span>
+                `;
+                explanationContainer.classList.remove('bg-red-50', 'border-red-200');
+                explanationContainer.classList.add('bg-emerald-50', 'border-emerald-200');
+            } else {
+                buttonElement.classList.add('border-red-500', 'bg-red-100', 'text-red-900');
+                
+                // Richtige Antwort hervorheben
+                const correctIndex = currentQ.options.findIndex(o => o.isCorrect);
+                allButtons[correctIndex].classList.remove('opacity-50');
+                allButtons[correctIndex].classList.add('border-emerald-500', 'bg-emerald-50');
+
+                explanationTitle.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span class="text-red-800">Leider falsch.</span>
+                `;
+                explanationContainer.classList.remove('bg-emerald-50', 'border-emerald-200');
+                explanationContainer.classList.add('bg-red-50', 'border-red-200');
+            }
+
+            // Erklärung anzeigen
+            explanationText.innerText = currentQ.options[selectedIndex].rationale;
+            explanationContainer.classList.remove('hidden');
+            explanationContainer.classList.add('fade-in');
+
+            // Next Button anzeigen
+            nextBtn.classList.remove('hidden');
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.innerText = "Ergebnis anzeigen";
+            }
+        }
+
+        function toggleHint() {
+            hintText.classList.toggle('hidden');
+            if (!hintText.classList.contains('hidden')) {
+                hintText.classList.add('fade-in');
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            questionScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            resultScreen.classList.add('fade-in');
+            
+            finalScore.innerText = `${score} von ${quizData.length} Punkten`;
+            
+            let message = "";
+            const percentage = (score / quizData.length) * 100;
+            
+            if (percentage === 100) {
+                message = "Hervorragend! Du hast ein exzellentes Verständnis für die komplexen Zusammenhänge des Klimasystems.";
+            } else if (percentage >= 70) {
+                message = "Sehr gut! Du kennst dich mit den wichtigsten Kipppunkten und Rückkopplungen bereits bestens aus.";
+            } else if (percentage >= 40) {
+                message = "Gutes Basiswissen. Das Klimasystem ist komplex – schau dir die Erklärungen zu den Fehlern am besten nochmal an.";
+            } else {
+                message = "Kopf hoch! Die Fragen waren sehr anspruchsvoll. Nutze dieses Quiz, um mehr über die Klima-Systeme zu lernen.";
+            }
+            
+            resultMessage.innerText = message;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultScreen.classList.add('hidden');
+            questionScreen.classList.remove('hidden');
+            // Bei Neustart auch Fragen neu mischen
+            shuffleArray(quizData);
+            loadQuestion();
+        }
+
+        // Hilfsfunktion: Array mischen (Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Quiz starten
+        initQuiz();
+
+    </script>
+</body>
+</html>
